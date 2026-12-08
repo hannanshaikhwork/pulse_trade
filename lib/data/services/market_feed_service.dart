@@ -37,7 +37,8 @@ class MarketFeedService {
     double initialTicksPerSecondPerStock = defaultTicksPerSecondPerStock,
     bool autoStart = true,
     int? randomSeed,
-  }) : _random = Random(randomSeed) {
+  }) : _random = Random(randomSeed),
+       _running = autoStart {
     final now = DateTime.now();
     for (final stock in StockCatalog.all) {
       final high = stock.initialLtp > stock.prevClose
@@ -80,6 +81,7 @@ class MarketFeedService {
   int _rotationIndex = 0;
   double _pendingTicksAccumulator = 0;
   Timer? _timer;
+  final bool _running;
   bool _disposed = false;
 
   /// Configurable tick rate per stock (0.5 to 20.0 ticks/sec/stock = 5 to 200/sec total).
@@ -167,7 +169,7 @@ class MarketFeedService {
   void _rescheduleTimer() {
     _timer?.cancel();
     _timer = null;
-    if (_disposed || isPaused.value) return;
+    if (_disposed || !_running || isPaused.value) return;
 
     final totalRate = totalTicksPerSecond;
     if (totalRate <= 25.0) {

@@ -53,10 +53,9 @@ class OrderExecutionResult {
 /// Validates and executes simulated market orders at the live LTP at submission.
 class OrderExecutionService {
   OrderExecutionService({
-    required MarketFeedService marketFeed,
-    required PortfolioStore portfolioStore,
-  }) : _marketFeed = marketFeed,
-       _portfolioStore = portfolioStore;
+    required this._marketFeed,
+    required this._portfolioStore,
+  });
 
   static const int maxSingleOrderQuantity = 100000;
 

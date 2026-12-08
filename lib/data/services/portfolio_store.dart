@@ -13,12 +13,10 @@ enum HoldingSortField { pnl, symbol, currentValue }
 /// portfolio summary + dynamic holding sort order.
 class PortfolioStore extends ChangeNotifier {
   PortfolioStore({
-    required AppStorage storage,
-    required MarketFeedService marketFeed,
+    required this._storage,
+    required this._marketFeed,
     Money? defaultInitialBalance,
-  }) : _storage = storage,
-       _marketFeed = marketFeed,
-       _defaultBalance = defaultInitialBalance ?? initialDefaultBalance {
+  }) : _defaultBalance = defaultInitialBalance ?? initialDefaultBalance {
     _load();
     _syncFeedSubscriptions();
     _recomputeLivePortfolio();

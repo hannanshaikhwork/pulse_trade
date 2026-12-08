@@ -125,8 +125,8 @@ class WatchlistStore extends ChangeNotifier {
     }
   }
 
-  /// Reorders a stock using Flutter [ReorderableListView] index semantics
-  /// (if [newIndex] > [oldIndex], [newIndex] is adjusted down by 1).
+  /// Reorders a stock from [oldIndex] to final target [newIndex]
+  /// (matching Flutter's `ReorderableListView.onReorderItem` semantics).
   void reorderStock(String watchlistId, int oldIndex, int newIndex) {
     final index = _watchlists.indexWhere((w) => w.id == watchlistId);
     if (index == -1) return;
@@ -134,19 +134,14 @@ class WatchlistStore extends ChangeNotifier {
     if (oldIndex < 0 ||
         oldIndex >= current.symbols.length ||
         newIndex < 0 ||
-        newIndex > current.symbols.length) {
+        newIndex >= current.symbols.length ||
+        oldIndex == newIndex) {
       return;
     }
 
-    var targetIndex = newIndex;
-    if (targetIndex > oldIndex) {
-      targetIndex -= 1;
-    }
-    if (targetIndex == oldIndex) return;
-
     final updated = List<String>.from(current.symbols);
     final item = updated.removeAt(oldIndex);
-    updated.insert(targetIndex, item);
+    updated.insert(newIndex, item);
 
     _watchlists[index] = current.copyWith(symbols: updated);
     _persistWatchlists();
@@ -203,17 +198,21 @@ class WatchlistStore extends ChangeNotifier {
     }
   }
 
-  Future<void> _persistAll() async {
-    await _persistWatchlists();
-    await _persistActiveId();
+  Future<void> _persistAll() {
+    return Future.wait([
+      _persistWatchlists(),
+      _persistActiveId(),
+    ]);
   }
 
-  Future<void> _persistWatchlists() async {
-    await _storage.setBool(_initializedKey, true);
-    await _storage.setJsonList(
-      _watchlistsKey,
-      _watchlists.map((w) => w.toJson()).toList(),
-    );
+  Future<void> _persistWatchlists() {
+    return Future.wait([
+      _storage.setBool(_initializedKey, true),
+      _storage.setJsonList(
+        _watchlistsKey,
+        _watchlists.map((w) => w.toJson()).toList(),
+      ),
+    ]);
   }
 
   Future<void> _persistActiveId() async {
